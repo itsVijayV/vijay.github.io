@@ -1,1077 +1,920 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Desert Runner - 2D Endless Runner | Vijay V</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700&display=swap" rel="stylesheet">
-    
-    <style>
-        /* Base Styles & Variables (Trent Polack Style) */
-        :root {
-            --primary: #181A22;
-            --secondary: #FF6B26;
-            --accent: #0A345C;
-            --dark: #0f1118;
-            --light: #FFFFFF;
-            --gray: #94a3b8;
-            --dark-blue: #1C202A;
-            --card-bg: #2B303A;
-            --light-orange-bg: rgba(253, 200, 147, 0.1);
-            --green-play: #4CAF50;
-            --score-orange: rgba(255, 107, 38, 0.9);
-            --score-text: #FFFFFF;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
-        }
-
-        body {
-            background-color: var(--primary);
-            color: var(--light);
-            line-height: 1.6;
-            overflow-x: hidden;
-        }
-
-        .container {
-            width: 90%;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding-top: 100px;
-        }
-
-        h1, h2, h3, h4 {
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 600;
-        }
-
-        hr {
-            border: none;
-            height: 1px;
-            background: linear-gradient(to right, transparent, var(--secondary), transparent);
-            margin: 60px 0;
-        }
-
-        /* --- Utility Classes --- */
-        .section-title {
-            text-align: center;
-            font-size: 2.2rem;
-            margin-bottom: 40px;
-            color: var(--secondary);
-            position: relative;
-            padding-top: 40px;
-        }
-
-        .section-title::after {
-            content: '';
-            position: absolute;
-            bottom: -15px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 80px;
-            height: 3px;
-            background-color: var(--secondary);
-        }
-
-        /* --- Header --- */
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px 5%;
-            background-color: rgba(10, 52, 92, 0.95);
-            backdrop-filter: blur(10px);
-            position: fixed;
-            top: 0;
-            width: 100%;
-            z-index: 1000;
-            border-bottom: 2px solid var(--secondary);
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
-        }
-
-        .logo {
-            font-size: 1.8em;
-            font-weight: 700;
-            color: var(--light);
-            text-decoration: none;
-            transition: transform 0.3s ease;
-        }
-
-        .logo:hover {
-            transform: scale(1.05);
-        }
-
-        .logo span {
-            color: var(--secondary);
-        }
-
-        nav {
-            display: flex;
-            gap: 20px;
-            align-items: center;
-        }
-
-        .nav-link {
-            color: var(--light);
-            text-decoration: none;
-            font-weight: 500;
-            padding: 8px 15px;
-            border-radius: 5px;
-            transition: all 0.3s ease;
-            position: relative;
-        }
-
-        .nav-link::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            width: 0;
-            height: 2px;
-            background-color: var(--secondary);
-            transition: all 0.3s ease;
-            transform: translateX(-50%);
-        }
-
-        .nav-link:hover {
-            color: var(--secondary);
-        }
-
-        .nav-link:hover::after {
-            width: 80%;
-        }
-
-        .btn {
-            padding: 10px 25px;
-            border-radius: 5px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            border: 2px solid var(--secondary);
-            background-color: transparent;
-            color: var(--secondary);
-            display: inline-block;
-        }
-
-        .btn:hover {
-            background-color: var(--secondary);
-            color: var(--accent);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(255, 107, 38, 0.3);
-        }
-
-        /* --- Game Details Section --- */
-        .game-details-section {
-            padding-bottom: 40px;
-            text-align: center;
-            position: relative;
-        }
-
-        .page-title {
-            font-size: 3rem;
-            color: var(--secondary);
-            margin-bottom: 30px;
-            background: linear-gradient(to right, var(--secondary), #FFD166);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
-
-        .details-box {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 50px;
-            background-color: var(--dark-blue);
-            padding: 30px 40px;
-            border-radius: 10px;
-            border: 2px solid var(--secondary);
-            max-width: 900px;
-            margin: 0 auto 50px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-        }
-
-        .meta-info {
-            text-align: left;
-            display: grid;
-            grid-template-columns: auto 1fr;
-            gap: 10px 30px;
-            font-size: 1.1rem;
-        }
-
-        .meta-info strong {
-            color: var(--secondary);
-            font-weight: 600;
-            text-transform: uppercase;
-            font-size: 0.9rem;
-            letter-spacing: 0.5px;
-        }
-
-        .meta-info p:nth-child(even) {
-            color: var(--gray);
-        }
-
-        .btn-features {
-            padding: 12px 30px;
-            background-color: var(--secondary);
-            color: var(--accent);
-            border-radius: 5px;
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s;
-            border: none;
-            white-space: nowrap;
-            font-size: 1.05rem;
-        }
-
-        .btn-features:hover {
-            background-color: var(--accent);
-            color: var(--light);
-            transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(255, 107, 38, 0.4);
-        }
-
-        /* --- Gameplay Video Section --- */
-        .gameplay-section {
-            padding: 40px 0;
-        }
-
-        .video-container {
-            background-color: var(--card-bg);
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-            margin-bottom: 30px;
-            position: relative;
-            overflow: hidden;
-            border: 1px solid rgba(255, 107, 38, 0.2);
-        }
-
-        .youtube-player {
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            background-color: var(--dark);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            overflow: hidden;
-            border-radius: 5px;
-            position: relative;
-        }
-
-        .video-placeholder {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0.7;
-            transition: opacity 0.3s ease;
-        }
-
-        .youtube-player:hover .video-placeholder {
-            opacity: 0.5;
-        }
-
-        .play-icon {
-            position: absolute;
-            font-size: 5em;
-            color: var(--secondary);
-            opacity: 0.9;
-            transition: transform 0.3s, color 0.3s;
-            z-index: 2;
-        }
-
-        .youtube-player:hover .play-icon {
-            transform: scale(1.2);
-            color: #FFD166;
-        }
-
-        .video-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(45deg, rgba(255, 107, 38, 0.2), transparent);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 1;
-        }
-
-        .description-box {
-            background-color: var(--dark-blue);
-            padding: 30px;
-            border-left: 5px solid var(--secondary);
-            border-radius: 0 10px 10px 0;
-            margin-top: 20px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-        }
-
-        .description-box h3 {
-            color: var(--secondary);
-            margin-bottom: 15px;
-            font-size: 1.5rem;
-        }
-
-        .description-box p {
-            color: var(--gray);
-            line-height: 1.8;
-            font-size: 1.05rem;
-        }
-
-        /* --- Screenshots Grid --- */
-        .screenshots-section {
-            padding: 40px 0;
-        }
-
-        .screenshots-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
-        }
-
-        .screenshot-item {
-            position: relative;
-            overflow: hidden;
-            border-radius: 10px;
-            border: 2px solid var(--secondary);
-            aspect-ratio: 16 / 9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            transition: all 0.4s ease;
-            background-color: var(--dark);
-        }
-
-        .screenshot-item:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(255, 107, 38, 0.3);
-            border-color: #FFD166;
-        }
-
-        .screenshot-item img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            transition: transform 0.5s ease;
-        }
-
-        .screenshot-item:hover img {
-            transform: scale(1.05);
-        }
-
-        .play-button {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background-color: var(--green-play);
-            color: var(--light);
-            border: none;
-            padding: 15px 40px;
-            font-size: 1.5rem;
-            font-weight: 700;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: all 0.3s;
-            z-index: 2;
-            opacity: 0;
-            visibility: hidden;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
-        }
-
-        .screenshot-item:hover .play-button {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .play-button:hover {
-            background-color: #3e8e41;
-            transform: translate(-50%, -50%) scale(1.05);
-        }
-
-        .score-ui {
-            background-color: var(--secondary);
-            border: 2px solid var(--secondary);
-        }
-
-        .score-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: var(--score-orange);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            color: var(--score-text);
-            font-family: 'Orbitron', sans-serif;
-            padding: 30px;
-            text-align: center;
-            gap: 15px;
-        }
-
-        .score-overlay p {
-            font-size: 1.8rem;
-            font-weight: 700;
-            margin: 0;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-        }
-
-        .score-overlay p:first-child {
-            font-size: 2.5rem;
-            color: var(--dark);
-            font-weight: 800;
-        }
-
-        /* --- Features Section --- */
-        .features-section {
-            padding: 60px 0;
-            background-color: var(--dark-blue);
-            border-radius: 15px;
-            margin: 60px 0;
-            padding: 50px 40px;
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 30px;
-            margin-top: 40px;
-        }
-
-        .feature-card {
-            background-color: var(--card-bg);
-            padding: 25px;
-            border-radius: 10px;
-            border: 1px solid rgba(255, 107, 38, 0.2);
-            transition: all 0.3s ease;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-5px);
-            border-color: var(--secondary);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
-        }
-
-        .feature-icon {
-            font-size: 2.5rem;
-            color: var(--secondary);
-            margin-bottom: 15px;
-        }
-
-        .feature-card h4 {
-            color: var(--light);
-            margin-bottom: 10px;
-            font-size: 1.3rem;
-        }
-
-        .feature-card p {
-            color: var(--gray);
-            font-size: 0.95rem;
-        }
-
-        /* --- Contact Section --- */
-        .contact-section {
-            padding: 80px 0 100px 0;
-            text-align: center;
-            position: relative;
-        }
-
-        .contact-section::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at 50% 0%, var(--light-orange-bg) 0%, transparent 70%);
-            pointer-events: none;
-        }
-
-        .social-links {
-            margin-top: 40px;
-            display: flex;
-            justify-content: center;
-            gap: 25px;
-            flex-wrap: wrap;
-        }
-
-        .social-icon {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            background-color: var(--secondary);
-            color: var(--accent);
-            font-size: 1.5em;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .social-icon::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-            transition: left 0.5s ease;
-        }
-
-        .social-icon:hover::before {
-            left: 100%;
-        }
-
-        .social-icon:hover {
-            background-color: var(--accent);
-            color: var(--light);
-            transform: translateY(-5px) scale(1.1);
-            box-shadow: 0 10px 20px rgba(255, 107, 38, 0.4);
-        }
-
-        /* --- Modal Styles --- */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.9);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .modal.active {
-            display: flex;
-            opacity: 1;
-        }
-
-        .modal-content {
-            position: relative;
-            background-color: var(--card-bg);
-            border-radius: 15px;
-            max-width: 90%;
-            max-height: 90%;
-            overflow: auto;
-            border: 3px solid var(--secondary);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-        }
-
-        .modal-img {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
-
-        .modal-close {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            background-color: var(--secondary);
-            color: var(--accent);
-            border: none;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            font-size: 1.2rem;
-            cursor: pointer;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: all 0.3s ease;
-        }
-
-        .modal-close:hover {
-            background-color: var(--accent);
-            color: var(--light);
-            transform: rotate(90deg);
-        }
-
-        /* --- Responsive Adjustments --- */
-        @media (max-width: 992px) {
-            .page-title {
-                font-size: 2.5rem;
-            }
-            
-            .details-box {
-                flex-direction: column;
-                text-align: center;
-                gap: 30px;
-                padding: 30px;
-            }
-
-            .meta-info {
-                text-align: center;
-                grid-template-columns: 1fr;
-                gap: 10px;
-            }
-
-            .features-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (max-width: 768px) {
-            .container {
-                padding-top: 80px;
-                width: 95%;
-            }
-            
-            .page-title {
-                font-size: 2rem;
-            }
-            
-            .section-title {
-                font-size: 1.8rem;
-            }
-            
-            nav {
-                gap: 10px;
-            }
-            
-            .nav-link {
-                padding: 6px 12px;
-                font-size: 0.9rem;
-            }
-            
-            .btn {
-                padding: 8px 20px;
-                font-size: 0.9rem;
-            }
-
-            .screenshots-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .features-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .social-links {
-                gap: 15px;
-            }
-
-            .social-icon {
-                width: 50px;
-                height: 50px;
-                font-size: 1.3rem;
-            }
-        }
-
-        @media (max-width: 480px) {
-            header {
-                flex-direction: column;
-                gap: 15px;
-                padding: 15px;
-            }
-            
-            nav {
-                width: 100%;
-                justify-content: center;
-            }
-            
-            .page-title {
-                font-size: 1.8rem;
-            }
-            
-            .details-box {
-                padding: 20px;
-            }
-            
-            .btn-features {
-                padding: 10px 20px;
-                font-size: 1rem;
-            }
-            
-            .score-overlay p {
-                font-size: 1.3rem;
-            }
-            
-            .score-overlay p:first-child {
-                font-size: 1.8rem;
-            }
-        }
-
-        /* --- Animation --- */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .animate-fade-in {
-            animation: fadeInUp 0.8s ease forwards;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+
+  <title>Villa VR | Vijay V</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Existing portfolio CSS -->
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* HERO SECTION */
+
+    .vv-hero {
+      padding-top: 65px;
+      padding-bottom: 35px;
+    }
+
+    .vv-back {
+      display: inline-block;
+      margin-bottom: 35px;
+      color: var(--muted);
+      font: 10px var(--mono);
+    }
+
+    .vv-hero .eyebrow {
+      margin: 0 0 15px;
+    }
+
+    .vv-hero h1 {
+      font-size: clamp(48px, 8vw, 82px);
+      line-height: 1;
+      letter-spacing: -.075em;
+      margin: 0;
+    }
+
+    .vv-hero h1 span {
+      color: var(--accent);
+    }
+
+    .vv-lead {
+      max-width: 680px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.9;
+      margin: 20px 0 30px;
+    }
+
+    /* PROJECT INFORMATION */
+
+    .vv-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      padding: 25px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: rgba(17, 26, 45, .7);
+    }
+
+    .vv-meta div span {
+      display: block;
+      color: var(--cyan);
+      font: 9px var(--mono);
+      letter-spacing: .12em;
+      margin-bottom: 7px;
+    }
+
+    .vv-meta strong {
+      font-size: 12px;
+    }
+
+    /* COMMON SECTION */
+
+    .vv-section {
+      padding-top: 65px;
+      padding-bottom: 20px;
+    }
+
+    /* YOUTUBE VIDEO */
+
+    .vv-video-shell {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(17, 26, 45, .7);
+    }
+
+    .vv-video {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #080d18;
+      cursor: pointer;
+    }
+
+    .vv-video img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: .72;
+    }
+
+    .vv-video:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(98, 217, 210, .12),
+        rgba(155, 140, 255, .2)
+      );
+    }
+
+    .vv-play {
+      position: absolute;
+      z-index: 2;
+      top: 50%;
+      left: 50%;
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      padding-left: 5px;
+      border: 1px solid #ffffff80;
+      border-radius: 50%;
+      background: #0b1020c9;
+      color: var(--cyan);
+      font-size: 24px;
+      transform: translate(-50%, -50%);
+    }
+
+    .vv-video-label {
+      position: absolute;
+      z-index: 2;
+      bottom: 15px;
+      left: 18px;
+      color: white;
+      font: 9px var(--mono);
+      letter-spacing: .15em;
+    }
+
+    .vv-video iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      z-index: 3;
+    }
+
+    /* DESCRIPTION */
+
+    .vv-description {
+      margin-top: 20px;
+      padding: 25px 28px;
+      border: 1px solid var(--line);
+      border-left: 2px solid var(--cyan);
+      border-radius: 7px;
+      background: rgba(17, 26, 45, .62);
+    }
+
+    .vv-description h3 {
+      margin: 8px 0;
+    }
+
+    .vv-description p,
+    .vv-feature p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.9;
+    }
+
+    .vv-kicker {
+      color: var(--cyan);
+      font: 9px var(--mono);
+      letter-spacing: .13em;
+    }
+
+    /* FEATURES */
+
+    .vv-features {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 13px;
+    }
+
+    .vv-feature {
+      position: relative;
+      padding: 23px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(17, 26, 45, .66);
+    }
+
+    .vv-feature small {
+      position: absolute;
+      right: 18px;
+      top: 18px;
+      color: #65738d;
+      font: 9px var(--mono);
+    }
+
+    .vv-feature h3 {
+      font-size: 15px;
+      margin: 0 0 8px;
+    }
+
+    .vv-feature p {
+      margin: 0;
+    }
+
+    .vv-github {
+      margin-top: 22px;
+    }
+
+    /* GALLERY */
+
+    .vv-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .vv-shot {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      cursor: pointer;
+    }
+
+    .vv-shot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .3s;
+    }
+
+    .vv-shot:hover img {
+      transform: scale(1.04);
+    }
+
+    .vv-shot span {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      padding: 6px 9px;
+      background: #0b1020df;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font: 9px var(--mono);
+    }
+
+    /* CONTACT SECTION */
+
+    .vv-cta {
+      margin-top: 80px;
+      padding: 65px 0;
+      text-align: center;
+      border-block: 1px solid var(--line);
+      background: linear-gradient(
+        120deg,
+        rgba(30, 39, 69, .72),
+        rgba(14, 23, 41, .82)
+      );
+    }
+
+    .vv-cta h2 {
+      font-size: clamp(34px, 5vw, 54px);
+      margin: 0;
+      letter-spacing: -.06em;
+    }
+
+    .vv-cta h2 span {
+      color: var(--accent);
+    }
+
+    .vv-cta p {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 14px 0 22px;
+    }
+
+    /* IMAGE LIGHTBOX */
+
+    .vv-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 25px;
+      background: #030710f2;
+    }
+
+    .vv-lightbox.open {
+      display: flex;
+    }
+
+    .vv-lightbox img {
+      max-width: 94vw;
+      max-height: 85vh;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+    }
+
+    .vv-close {
+      position: absolute;
+      top: 16px;
+      right: 22px;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--panel);
+      color: var(--text);
+      font-size: 26px;
+      cursor: pointer;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 800px) {
+      .vv-meta {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .vv-hero {
+        padding-top: 45px;
+      }
+
+      .vv-meta {
+        gap: 17px 12px;
+        padding: 18px;
+      }
+
+      .vv-meta strong {
+        font-size: 11px;
+      }
+
+      .vv-section {
+        padding-top: 48px;
+      }
+
+      .vv-features,
+      .vv-gallery {
+        grid-template-columns: 1fr;
+      }
+
+      .vv-description {
+        padding: 20px;
+      }
+
+      .vv-play {
+        width: 58px;
+        height: 58px;
+        font-size: 20px;
+      }
+    }
+  </style>
+
+  <!-- Existing portfolio JavaScript -->
+  <script src="script.js" defer></script>
+
+  <!-- Page-specific JavaScript -->
+  <script defer>
+    document.addEventListener('DOMContentLoaded', () => {
+
+      // FOOTER YEAR
+      const year = document.getElementById('year');
+
+      if (year) {
+        year.textContent = new Date().getFullYear();
+      }
+
+      // YOUTUBE VIDEO PLAYER
+      const player = document.getElementById('vvVideo');
+
+      player?.addEventListener('click', () => {
+
+        const frame = document.createElement('iframe');
+
+        frame.src =
+          'https://www.youtube.com/embed/zk_qUo1nQ8o';
+
+        frame.title = 'Vintage Velocity gameplay video';
+
+        frame.allow =
+          'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+
+        frame.allowFullscreen = true;
+
+        player.replaceChildren(frame);
+        player.style.cursor = 'default';
+
+      }, { once: true });
+
+
+      // IMAGE LIGHTBOX
+      const box = document.getElementById('vvLightbox');
+      const pic = document.getElementById('vvLightboxImg');
+
+      const close = () => {
+
+        box.classList.remove('open');
+        box.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+
+      };
+
+      document.querySelectorAll('.vv-shot').forEach(button => {
+
+        button.addEventListener('click', () => {
+
+          pic.src = button.dataset.src;
+          pic.alt = button.dataset.alt || 'Vintage Velocity screenshot';
+
+          box.classList.add('open');
+          box.setAttribute('aria-hidden', 'false');
+
+          document.body.style.overflow = 'hidden';
+
+        });
+
+      });
+
+      document.getElementById('vvClose')?.addEventListener('click', close);
+
+      box?.addEventListener('click', event => {
+
+        if (event.target === box) {
+          close();
+        }
+
+      });
+
+      document.addEventListener('keydown', event => {
+
+        if (event.key === 'Escape') {
+          close();
+        }
+
+      });
+
+    });
+  </script>
 </head>
-<body>
 
-    <header>
-        <a href="index.html" class="logo">Vijay<span>V</span></a>
-        <nav>
-            <a href="index.html" class="nav-link">Home</a>
-            <a href="VijayResume.pdf" class="btn resume-btn">RESUME</a>
-        </nav>
-    </header>
+<body id="top">
 
-    <main class="container">
-        <section class="game-details-section animate-fade-in">
-            <h1 class="page-title">VR Villa</h1>
-            
-            <div class="details-box">
-                <div class="meta-info">
-                    <p><strong>Role:</strong></p><p>Game Programmer & Game Developer</p>
-                    <p><strong>Duration:</strong></p><p>1 Week (Sprint Development)</p>
-                    <p><strong>Team:</strong></p><p>Solo Project</p>
-                    <p><strong>Platform:</strong></p><p> PC VR</p>
-                    <p><strong>Engine:</strong></p><p>Unity 2022.3</p>
-                    <p><strong>Language:</strong></p><p>C#</p>
-                </div>
-                <a href="#features" class="btn-features">View Features & Code</a>
-            </div>
-        </section>
-        
-        <hr>
+  <!-- BACKGROUND EFFECTS -->
 
-        <section class="gameplay-section">
-            <h2 class="section-title">Gameplay Video</h2>
-            <div class="video-container">
-                <div class="youtube-player" id="videoPlayer">
-                    <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=2071&auto=format&fit=crop" 
-                         alt="Desert Runner gameplay preview showing character running through desert" 
-                         class="video-placeholder">
-                    <div class="video-overlay"></div>
-                    <i class="fa-brands fa-youtube play-icon"></i>
-                </div>
-            </div>
+  <div class="background-effects" aria-hidden="true">
 
-            <div class="description-box">
-                <h3>Game Description</h3>
-                <p>A highly immersive VR experience that allows users to transform interior spaces by changing wall colors and tile designs in real time. Players can explore a fully interactive 3D environment, experiment with various materials, and instantly visualize their design choices. With intuitive VR controls and seamless navigation, the project offers a realistic and engaging way to customize walls and floors, making it ideal for both creative exploration and practical interior design visualization.</p>
-            </div>
-        </section>
-        
-        <hr>
+    <div class="gradient-orb orb-one"></div>
+    <div class="gradient-orb orb-two"></div>
+    <div class="gradient-orb orb-three"></div>
 
-        <section id="features" class="features-section">
-            <h2 class="section-title">Key Features & Technical Details</h2>
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fa-solid fa-code"></i>
-                    </div>
-                    <h4>C# Programming</h4>
-                    <p>Clean, modular C# code with optimized VR interaction systems, real-time material and color switching logic, and efficient UI handling for seamless user experience. Implements performance-friendly design patterns to ensure smooth rendering and responsiveness during live environment customization.</p>
-                </div>
-                
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fa-solid fa-gamepad"></i>
-                    </div>
-                    <h4>Dynamic Obstacles</h4>
-                    <p>Multiple interactive elements with unique behaviors, including selectable tiles, customizable wall materials, and real-time color switching systems. Users can dynamically modify surfaces, preview different design combinations, and instantly visualize changes within the VR environment.</p>
-                </div>
-                
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fa-solid fa-chart-line"></i>
-                    </div>
-                    <h4>Progressive Difficulty</h4>
-                    <p>Gradually enhanced user experience with expanding customization options, including a wider range of materials, colors, and tile patterns over time. Introduces advanced features like preset themes, lighting variations, and design combinations, allowing users to explore more complex and detailed interior transformations as they interact with the environment.</p>
-                </div>
-                
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fa-solid fa-palette"></i>
-                    </div>
-                    <h4>Visual Polish</h4>
-                    <p>High-quality interior visuals with realistic materials, detailed textures, and smooth VR interactions. Features dynamic lighting, reflective surfaces, and subtle particle effects to enhance immersion, delivering a polished and visually appealing real-time design experience.</p>
-                </div>
-            </div>
-            
-            <div style="text-align: center; margin-top: 40px;">
-                <a href="https://github.com/itsVijayV/desertRunner.git" target="_blank" class="btn-features">
-                    <i class="fa-brands fa-github"></i> View Source Code on GitHub
-                </a>
-            </div>
-        </section>
-        
-        <hr>
+    <div class="background-grid"></div>
 
-        <section class="screenshots-section">
-            <h2 class="section-title">Game Screenshots & UI</h2>
-            <div class="screenshots-grid">
-                
-                <div class="screenshot-item" data-modal="modal1">
-                    <img src="images/Villa1.jpeg" 
-                         alt="Desert Runner gameplay - character jumping over cactus obstacle">
-                </div>
-
-                <div class="screenshot-item" data-modal="modal2">
-                    <img src="images/Villa2.jpeg" 
-                         alt="Desert Runner - main menu with start and options buttons">
-                </div>
-
-                <div class="screenshot-item" data-modal="modal3">
-                    <img src="images/Villa3.jpeg" 
-                         alt="Desert Runner gameplay - night mode with glowing obstacles">
-                </div>
-
-                <div class="screenshot-item" data-modal="modal3">
-                         <img src="images/Villa4.jpeg" 
-                         alt="Desert Runner gameplay - night mode with glowing obstacles">
-                </div>
-
-            </div>
-        </section>
-        
-        <hr>
-
-        <section id="contact" class="contact-section">
-            <h2 class="section-title">Let's Connect!</h2>
-            <p style="color: var(--gray); max-width: 600px; margin: 0 auto 20px; font-size: 1.1rem;">
-                Interested in game development collaborations or want to discuss this project? Feel free to reach out!
-            </p>
-            
-            <div class="social-links">
-                <a href="mailto:v.vijaybca2002@gmail.com" class="social-icon" aria-label="Send me an email">
-                    <i class="fa-solid fa-envelope"></i>
-                </a>
-                <a href="https://github.com/itsVijayV" target="_blank" class="social-icon" aria-label="Visit my GitHub profile">
-                    <i class="fa-brands fa-github"></i>
-                </a>
-                <a href="https://www.linkedin.com/in/vijayveeramani2002/" target="_blank" class="social-icon" aria-label="Connect on LinkedIn">
-                    <i class="fa-brands fa-linkedin-in"></i>
-                </a>
-            </div>
-            
-            <p style="color: var(--gray); margin-top: 40px; font-size: 0.9rem;">
-                © 2025 Vijay V | Unity Game Developer | All Rights Reserved
-            </p>
-        </section>
-
-    </main>
-
-    <!-- Modal for enlarged screenshots -->
-    <div class="modal" id="imageModal">
-        <div class="modal-content">
-            <button class="modal-close" aria-label="Close modal">&times;</button>
-            <img src="" alt="" class="modal-img" id="modalImage">
-        </div>
+    <div class="floating-particles">
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
     </div>
 
-    <script>
-        // Wait for DOM to load
-        document.addEventListener('DOMContentLoaded', function() {
-            
-            // --- Video Player Functionality ---
-            const videoPlayer = document.getElementById('videoPlayer');
-            const videoPlaceholder = videoPlayer.querySelector('.video-placeholder');
-            
-            videoPlayer.addEventListener('click', function() {
-                // Replace placeholder with YouTube embed
-                const videoId = 'dQw4w9WgXcQ'; // Replace with actual Desert Runner video ID
-                this.innerHTML = `
-                    <iframe 
-                        width="100%" 
-                        height="100%" 
-                        src="https://www.youtube.com/embed/zk_qUo1nQ8o" 
-                        frameborder="0" 
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                        allowfullscreen
-                        title="Desert Runner Gameplay Video">
-                    </iframe>
-                `;
-            });
+  </div>
 
-            // --- PLAY Button Functionality ---
-            const playButtons = document.querySelectorAll('.play-button');
-            playButtons.forEach(button => {
-                button.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    // In a real implementation, this would launch the game
-                    // For demo purposes, show a message
-                    const modal = document.createElement('div');
-                    modal.style.cssText = `
-                        position: fixed;
-                        top: 0;
-                        left: 0;
-                        width: 100%;
-                        height: 100%;
-                        background: rgba(0,0,0,0.9);
-                        display: flex;
-                        justify-content: center;
-                        align-items: center;
-                        z-index: 9999;
-                    `;
-                    modal.innerHTML = `
-                        <div style="background: var(--card-bg); padding: 40px; border-radius: 10px; max-width: 500px; width: 90%; border: 3px solid var(--secondary); text-align: center;">
-                            <h3 style="color: var(--secondary); margin-bottom: 20px;">Play Desert Runner</h3>
-                            <p style="color: var(--gray); margin-bottom: 30px;">In a full implementation, this would launch the game or open a WebGL build.</p>
-                            <div style="display: flex; gap: 15px; justify-content: center;">
-                                <button onclick="window.open('https://your-game-url.com', '_blank')" style="background: var(--secondary); color: var(--accent); border: none; padding: 12px 25px; border-radius: 5px; cursor: pointer; font-weight: 600;">Play Online</button>
-                                <button onclick="this.parentElement.parentElement.parentElement.remove()" style="background: transparent; color: var(--secondary); border: 2px solid var(--secondary); padding: 12px 25px; border-radius: 5px; cursor: pointer; font-weight: 600;">Close</button>
-                            </div>
-                        </div>
-                    `;
-                    document.body.appendChild(modal);
-                });
-            });
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
 
-            // --- Screenshot Modal Functionality ---
-            const screenshotItems = document.querySelectorAll('.screenshot-item');
-            const imageModal = document.getElementById('imageModal');
-            const modalImage = document.getElementById('modalImage');
-            const modalClose = document.querySelector('.modal-close');
-            
-            screenshotItems.forEach(item => {
-                item.addEventListener('click', function(e) {
-                    if (!e.target.classList.contains('play-button')) {
-                        const imgSrc = this.querySelector('img').src;
-                        const imgAlt = this.querySelector('img').alt;
-                        
-                        modalImage.src = imgSrc;
-                        modalImage.alt = imgAlt;
-                        imageModal.classList.add('active');
-                        document.body.style.overflow = 'hidden';
-                    }
-                });
-            });
 
-            // Close modal
-            modalClose.addEventListener('click', closeModal);
-            imageModal.addEventListener('click', function(e) {
-                if (e.target === this) {
-                    closeModal();
-                }
-            });
+  <!-- HEADER -->
 
-            // Close modal with Escape key
-            document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && imageModal.classList.contains('active')) {
-                    closeModal();
-                }
-            });
+  <header class="site-header">
 
-            function closeModal() {
-                imageModal.classList.remove('active');
-                document.body.style.overflow = 'auto';
-            }
+    <nav class="nav container" aria-label="Main navigation">
 
-            // --- Resume Button ---
-            const resumeBtn = document.querySelector('.resume-btn');
-            resumeBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                // Open resume in new tab
-                window.open('VijayResume.pdf', '_blank');
-            });
+      <a class="brand" href="index.html" aria-label="Vijay V home">
 
-            // --- GitHub Link ---
-            const githubBtn = document.querySelector('a[href*="github"]');
-            githubBtn.addEventListener('click', function(e) {
-                // You can add analytics or other tracking here
-                console.log('GitHub link clicked');
-            });
+        <span class="brand-mark">V<span>.</span></span>
 
-            // --- Smooth scrolling for anchor links ---
-            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-                anchor.addEventListener('click', function(e) {
-                    const href = this.getAttribute('href');
-                    if (href !== '#') {
-                        e.preventDefault();
-                        const targetElement = document.querySelector(href);
-                        if (targetElement) {
-                            window.scrollTo({
-                                top: targetElement.offsetTop - 80,
-                                behavior: 'smooth'
-                            });
-                        }
-                    }
-                });
-            });
+        <span>
+          Vijay<span class="brand-muted">.dev</span>
+        </span>
 
-            // --- Header scroll effect ---
-            window.addEventListener('scroll', function() {
-                const header = document.querySelector('header');
-                if (window.scrollY > 50) {
-                    header.style.backgroundColor = 'rgba(10, 52, 92, 0.98)';
-                    header.style.backdropFilter = 'blur(10px)';
-                } else {
-                    header.style.backgroundColor = 'rgba(10, 52, 92, 0.95)';
-                }
-            });
+      </a>
 
-            // --- Add animation to elements on scroll ---
-            const observerOptions = {
-                threshold: 0.1,
-                rootMargin: '0px 0px -50px 0px'
-            };
+      <button
+        class="menu-toggle"
+        aria-label="Open navigation"
+        aria-expanded="false"
+        type="button"
+      >
+        <span></span>
+        <span></span>
+      </button>
 
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('animate-fade-in');
-                    }
-                });
-            }, observerOptions);
+      <div class="nav-links">
 
-            // Observe elements
-            document.querySelectorAll('.feature-card, .description-box, .screenshot-item').forEach(el => {
-                observer.observe(el);
-            });
+        <a href="index.html#about">About</a>
+        <a href="index.html#skills">Skills</a>
+        <a href="index.html#projects">Projects</a>
+        <a href="index.html#experience">Experience</a>
 
-            // --- Preload images for better performance ---
-            const imagesToPreload = [
-                'https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=2071&auto=format&fit=crop',
-                'https://images.unsplash.com/photo-1534423861386-85a16f5d13fd?q=80&w=2070&auto=format&fit=crop',
-                'https://images.unsplash.com/photo-1513828583688-c52646db42da?q=80&w=2070&auto=format&fit=crop',
-                'https://images.unsplash.com/photo-1518834103328-93d45986dce1?q=80&w=2070&auto=format&fit=crop'
-            ];
+        <a href="index.html#contact" class="nav-contact">
+          Let's talk <span>↗</span>
+        </a>
 
-            imagesToPreload.forEach(src => {
-                const img = new Image();
-                img.src = src;
-            });
-        });
+      </div>
 
-        // Handle window resize
-        window.addEventListener('resize', function() {
-            // Close modal on mobile orientation change
-            if (window.innerWidth <= 768) {
-                const modal = document.getElementById('imageModal');
-                if (modal.classList.contains('active')) {
-                    modal.classList.remove('active');
-                    document.body.style.overflow = 'auto';
-                }
-            }
-        });
-    </script>
+    </nav>
+
+  </header>
+
+
+  <main>
+
+    <!-- PROJECT HERO -->
+
+    <section class="vv-hero container">
+
+      <a class="vv-back" href="index.html#projects">
+        ← Back to projects
+      </a>
+
+      <p class="eyebrow">PROJECT DETAILS / 01</p>
+
+      <h1>
+        Villa <span>VR.</span>
+      </h1>
+
+      <p class="vv-lead">
+        A VR-based interactive experience where users can change wall colors and tile designs in a real-time 3D environment. 
+        Players can explore spaces, select different materials,and instantly visualize design changes. Features intuitive VR interactions and 
+        multiple customization options for walls and floors.
+      </p>
+
+      <div class="vv-meta">
+
+        <div>
+          <span>ROLE</span>
+          <strong>Game Programmer &amp; Game Developer</strong>
+        </div>
+
+        <div>
+          <span>DURATION</span>
+          <strong>2 Week</strong>
+        </div>
+
+        <div>
+          <span>TEAM</span>
+          <strong>Solo project</strong>
+        </div>
+
+        <div>
+          <span>PLATFORM</span>
+          <strong>PC VR</strong>
+        </div>
+
+        <div>
+          <span>ENGINE</span>
+          <strong>Unity 2022.3</strong>
+        </div>
+
+        <div>
+          <span>LANGUAGE</span>
+          <strong>C#</strong>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- GAMEPLAY VIDEO -->
+
+    <section class="vv-section container">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">02 / GAMEPLAY</p>
+
+        <h2>
+          See it <span>in action.</span>
+        </h2>
+
+      </div>
+
+      <div class="vv-video-shell">
+
+        <button
+          class="vv-video"
+          id="vvVideo"
+          type="button"
+          aria-label="Play Vintage Velocity gameplay video"
+        >
+
+          <img
+            src="images/Villa3.jpeg"
+            alt="Vintage Velocity racing gameplay preview"
+          >
+
+          <span class="vv-play">▶</span>
+
+          <span class="vv-video-label">
+            WATCH GAMEPLAY
+          </span>
+
+        </button>
+
+      </div>
+
+      <!-- GAME DESCRIPTION -->
+
+      <div class="vv-description">
+
+        <span class="vv-kicker">ABOUT THE GAME</span>
+
+        <h3>Game description</h3>
+
+        <p>
+          A highly immersive VR experience that allows users to transform interior spaces by changing wall colors and tile 
+          designs in real time. Players can explore a fully interactive 3D environment, experiment with various materials, 
+          and instantly visualize their design choices. With intuitive VR controls and seamless navigation, the project 
+          offers a realistic and engaging way to customize walls and floors, making it ideal for both creative exploration and 
+          practical interior design visualization.
+        </p>
+
+      </div>
+
+    </section>
+
+
+    <!-- FEATURES -->
+
+    <section class="vv-section container" id="vvFeatures">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">03 / DEVELOPMENT</p>
+
+        <h2>
+          Key features &amp; <span>technical details.</span>
+        </h2>
+
+      </div>
+
+      <div class="vv-features">
+
+        <article class="vv-feature">
+
+          <small>01</small>
+
+          <h3>C# Programming</h3>
+
+          <p>
+            Clean, modular C# code with optimized VR interaction systems, real-time material and color switching logic, 
+            and efficient UI handling for seamless user experience. Implements performance-friendly design patterns to ensure 
+            smooth rendering and responsiveness during live environment customization.
+          </p>
+
+        </article>
+
+        <article class="vv-feature">
+
+          <small>02</small>
+
+          <h3>Dynamic Obstacles</h3>
+
+          <p>
+            Multiple interactive elements with unique behaviors, including selectable tiles, customizable wall materials, 
+            and real-time color switching systems. Users can dynamically modify surfaces, preview different design combinations, 
+            and instantly visualize changes within the VR environment.
+          </p>
+
+        </article>
+
+        <article class="vv-feature">
+
+          <small>03</small>
+
+          <h3>Progressive Difficulty</h3>
+
+          <p>
+            Gradually enhanced user experience with expanding customization options, including a wider range of materials, colors, 
+            and tile patterns over time. Introduces advanced features like preset themes, lighting variations, and design combinations, 
+            allowing users to explore more complex and detailed interior transformations as they interact with the environment.
+          </p>
+
+        </article>
+
+        <article class="vv-feature">
+
+          <small>04</small>
+
+          <h3>Visual polish</h3>
+
+          <p>
+            High-quality interior visuals with realistic materials, detailed textures, and smooth VR interactions. Features dynamic lighting, 
+            reflective surfaces, and subtle particle effects to enhance immersion, delivering a polished and visually appealing real-time design experience.
+          </p>
+
+        </article>
+
+      </div>
+
+      <div class="vv-github">
+
+        <a
+          class="button button-quiet"
+          href="https://github.com/itsVijayV/desertRunner.git"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          View source code on GitHub <span>↗</span>
+        </a>
+
+      </div>
+
+    </section>
+
+
+    <!-- SCREENSHOT GALLERY -->
+
+    <section class="vv-section container">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">04 / GALLERY</p>
+
+        <h2>
+          Game screenshots <span>&amp; UI.</span>
+        </h2>
+
+      </div>
+
+      <div class="vv-gallery">
+
+        <button
+          class="vv-shot"
+          data-src="images/Villa1.jpeg"
+          data-alt="Vintage Velocity car selection screen"
+        >
+
+          <img
+            src="images/Villa1.jpeg"
+            alt="Vintage Velocity car selection screen"
+            loading="lazy"
+          >
+
+          <span>Platform Running</span>
+
+        </button>
+
+
+        <button
+          class="vv-shot"
+          data-src="images/Villa2.jpeg"
+          data-alt="Vintage Velocity race gameplay"
+        >
+
+          <img
+            src="images/Villa2.jpeg"
+            alt="Vintage Velocity race gameplay"
+            loading="lazy"
+          >
+
+          <span>Running gameplay</span>
+
+        </button>
+
+
+        <button
+          class="vv-shot"
+          data-src="images/Villa3.jpeg"
+          data-alt="Vintage Velocity opponent mode"
+        >
+
+          <img
+            src="images/Villa3.jpeg"
+            alt="Vintage Velocity opponent mode"
+            loading="lazy"
+          >
+
+          <span>Player Die</span>
+
+        </button>
+
+
+        <button
+          class="vv-shot"
+          data-src="images/Villa4.jpeg"
+          data-alt="Vintage Velocity free mode"
+        >
+
+          <img
+            src="images/Villa4.jpeg" 
+            alt="Vintage Velocity free mode"
+            loading="lazy"
+          >
+
+          <span>Game Over Panel</span>
+
+        </button>
+
+      </div>
+
+      <p style="color:var(--muted);font-size:10px">
+        Select an image to view it larger.
+      </p>
+
+    </section>
+
+
+    <!-- CONTACT SECTION -->
+
+    <section class="vv-cta">
+
+      <div class="container">
+
+        <p class="eyebrow">HAVE A PROJECT IN MIND?</p>
+
+        <h2>
+          Let's build something <span>great.</span>
+        </h2>
+
+        <p>
+          Interested in game development or want to discuss this project?
+        </p>
+
+        <a class="button button-primary" href="index.html#contact">
+          Get in touch <span>↗</span>
+        </a>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- FOOTER -->
+
+  <footer class="footer container">
+
+    <a class="brand" href="index.html">
+
+      <span class="brand-mark">V<span>.</span></span>
+
+      <span>
+        Vijay<span class="brand-muted">.dev</span>
+      </span>
+
+    </a>
+
+    <span>Built with curiosity &amp; code.</span>
+
+    <a href="#top">Back to top ↑</a>
+
+    <span class="copyright">
+      © <span id="year"></span>
+    </span>
+
+  </footer>
+
+
+  <!-- IMAGE LIGHTBOX -->
+
+  <div
+    class="vv-lightbox"
+    id="vvLightbox"
+    aria-hidden="true"
+  >
+
+    <button
+      class="vv-close"
+      id="vvClose"
+      type="button"
+      aria-label="Close image"
+    >
+      ×
+    </button>
+
+    <img
+      id="vvLightboxImg"
+      src=""
+      alt=""
+    >
+
+  </div>
 
 </body>
 </html>
