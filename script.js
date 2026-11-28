@@ -511,7 +511,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const phoneNumber = "916382534792";
 
         const whatsappMessage =
-            `Hi Vino!\n\nMy name: ${name}\n\nMessage: ${message}`;
+            `Hi Vijay!\n\nMy name: ${name}\n\nMessage: ${message}`;
 
         const whatsappURL =
             `https://wa.me/${phoneNumber}?text=${encodeURIComponent(whatsappMessage)}`;
